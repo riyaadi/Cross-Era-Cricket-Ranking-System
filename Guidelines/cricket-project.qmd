@@ -1,0 +1,54 @@
+---
+title: "Comparing Cricket Players Across Generations"
+author: "MTH312: Dootika Vats"
+format: pdf
+editor: visual
+---
+
+How often have we heard the phrase: *"he is the greatest batsman of all time"* ?
+
+![](images/meme.jpg){fig-align="center" width="235"}
+
+In this project, your goal is to build a statistical methodology that ranks the greatest batsman (or bowler) across generations.
+
+This is not as straightforward as we think. We cannot just organize players by batting averages and then allocate rank. Playing conditions have changed drastically over time, the rules of the game have changed, ground sizes, player physiology, capabilities, and general skill-set has changed. So then, how do we compare players?
+
+[We will focus on male batters in Test matches for this project.]{.underline}
+
+This is what you have to come up with. Below are the tasks for the next two weeks:
+
+-   Obtain the appropriate data. ESPNCricinfo has datasets of batting averages by country. You can scrape the data for all test-playing countries:
+
+    -   Recall `rvest` R package for webscraping.
+
+-   By **12th Jan**, your initial ideas of the methodology should be ready and submitted to me on Slack.
+
+-   On **16th Jan**, the best 3 ideas will make a presentation.
+
+-   By **19th Jan,** 8:00pm, you will submit your code, report, and final rankings of inter-generational batters on GitHub. Final rankings will be in a .csv file.
+
+-   Report should not be more than 5 pages, in either pdf or html format.
+
+### Resources
+
+Here are some articles/papers to help build a philosophy:
+
+-   <https://www.espncricinfo.com/story/pranay-sanklecha-how-do-you-compare-players-across-eras-997007>
+
+-   <https://www.sciencedirect.com/science/article/pii/S0313592609500380>
+
+-   <https://www.tandfonline.com/doi/full/10.1057/palgrave.jors.2601800>
+
+### Evaluation
+
+Naturally, there is no "correct" ranking comparing cross-generational players. So evaluation will purely be on the following criterion:
+
+-   How novel is the proposed methodology?
+
+-   How easily can the proposed methodology be used to compare bowlers, players in ODIs and T20s, and male vs female players?
+
+-   Are there any theoretical results available for your analysis?
+
+-   How well have you read and cited the literature in your report?
+
+-   Those who are chosen to present will only be chosen based on the first point, but may not get most marks based on overall quality.
