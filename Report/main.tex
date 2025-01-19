@@ -1,0 +1,241 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\geometry{margin=1in}
+
+\title{\LARGE\textbf{Ranking Cricket Players Based on a Weighted Performance Index}\\
+\vspace{0.3cm}
+\large\textbf{Course: MTH312 - Data Science Lab 3}\\
+\large\textbf{Group 14}\\
+\large\textbf{Instructor: Dr. Dootika Vats}}
+\author{
+    \large{Rishikesh Dargad (220891)} \\
+    \large{Piyush Meena (220768)} \\
+    \large{Soumen Konai (231080091)} \\
+    \large{Riya Mittal (220901)} \\
+    \large{Kunal Dayma (220565)}}
+\date{}
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+Cricket's long history is filled with legendary players, but who is the greatest Test batsman of all time? This project aims to answer that question using a Weighted Performance Index (WPI), a ranking system designed for fair comparisons across eras.\\
+We analyzed data from over 3,220 players across 12 Test nations, cleaning and adjusting it to account for era-specific differences like match frequency and opponent quality. Players were grouped by eras, and key stats such as runs and averages were standardized to ensure fairness. \
+By using these stats the WPI highlights the most consistent and impactful players in cricket history, providing a data-driven answer to this timeless debate.
+
+\section{Data Extraction}
+The dataset was scraped from ESPN Cricinfo and included statistics for 3,228 players from\\
+12 nations: India, Australia, England, New Zealand, South Africa, Pakistan, Sri Lanka, Bangladesh, West Indies, Zimbabwe, Ireland, and Afghanistan.
+
+\subsection{Key Attributes:}
+Player Name(Player), Team, Span(broken into start-end), Matches, Innings, Not-Outs, Runs, High-Score, Average, Strike Rate, Centuries(100), Fifties(50), Ducks(0).
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1\textwidth]{data.png} % Adjust the width as needed
+    \caption{Data}
+    \label{fig:results}
+\end{figure}
+\newpage
+\subsection{Tools and Libraries:}
+\begin{itemize}
+    \item \textbf{R}: For data extraction.
+    \item \textbf{Library}: rvest for scraping data in table form.
+    \item \textbf{Output}: Data saved in a CSV file named merged\_table.csv.
+\end{itemize}
+
+\section{Data Preprocessing}
+\subsection{Cleaning and Missing Data Handling}
+The raw dataset had inconsistencies and missing values. These issues were addressed as follows:
+\begin{itemize}
+    \item \textbf{Missing Centuries and Fifties}:
+    \begin{itemize}
+        \item \textbf{By High Score}: If the High Score is less than 100, the player has scored 0 centuries. If it is less than 50, the player has scored 0 fifties and 0 centuries.
+        \item \textbf{By Runs}: If the total Runs are less than 100, the player has scored 0 centuries. If they are less than 50, the player has scored 0 fifties and 0 centuries.
+    \end{itemize}
+    \item \textbf{Missing Batting Average}: 
+    \[
+    \text{Batting Average} = \frac{\text{Runs Scored}}{\text{Innings Played} - \text{Not Outs}}
+    \]
+    \item \textbf{Missing Not\-Outs}:
+    \[
+    \text{Not\-Outs} = \text{Innings Played} - \left( \frac{\text{Runs Scored}}{\text{Batting Average}} \right)
+    \]
+    \item \textbf{Zero Strike Rate}: 
+    A player who has scored at least one run cannot have a strike rate of zero. These entries were replaced with NA.
+\end{itemize}
+
+\subsection{Dividing Players into Eras}
+To account for changes in cricket conditions and standards, players were grouped into seven distinct eras:
+\begin{enumerate}
+    \item Early Era: Before 1877–1914
+    \item Inter-War Period: 1918–1945
+    \item Post-War Recovery: 1945–1960
+    \item Golden Era: 1960–1980
+    \item Commercial Era: 1980–2000
+    \item Modern Era: 2000–2010
+    \item Contemporary Era: 2010–Present
+\end{enumerate}
+Each player was assigned an era based on their active years. Players spanning multiple eras were classified into the era where they played most matches.
+
+\begin{flushleft}
+\textbf{Tools and Libraries:}
+\end{flushleft}
+\begin{itemize}
+    \item \textbf{R}: For data extraction.
+    \item \textbf{Library}: tidyr for data processing.
+    \item \textbf{Output}: Data saved in a CSV file named data.csv.
+\end{itemize}
+
+\section{Metric Adjustments}
+Direct comparisons across eras can be misleading due to differences in match frequency and opposition quality. Key performance metrics were adjusted using scaling factors derived from historical data trends.
+\subsection{Adjusted Innings}
+\begin{itemize}
+    \item \textbf{Era 5–7 (1980–Present)}:
+    \[
+    \text{Adjusted Innings} = \text{Innings Played} \times \frac{\text{Max Mean Innings}}{\text{Era Mean Innings}}
+    \]
+
+    \item \textbf{Era 1–4 (Pre-1980)}: \\
+    The reason for using a different calculation method than the one described above is that cricket was not equally developed across all countries. Teams like Eng and Aus have played significantly more Test matches compared to other teams. If we attempt to adjust innings for other teams using the earlier method, the value of the ratio (max mean innings / era mean innings) could range from 20 to 30, leading to an excessive prorating of innings.
+    \begin{itemize}
+        \item If \(\text{Innings Played} < \text{Mean\_Inns}\):
+        \[
+        \text{Adjusted Innings} = \text{Innings Played} \times \text{Factor}
+        \]
+        \item Else:
+        \[
+        \text{Adjusted Innings} = \left( 0.6 \times \text{Innings Played} + 0.4 \times \text{Mean\_Inns} \right) \times \text{Factor}
+        \]
+    \end{itemize}
+
+    \item{Where}:
+    \begin{itemize}
+        \item{Mean\_Inns}: Average innings played by the top 10 run-scorers in the player's team and era.
+        \item{Factor}: \( \frac{\text{Max\_Mean\_Inns}}{\text{Mean\_Inns}} \).
+        \item{Max\_Mean\_Inns}: \( \max(\text{Mean\_Inns from era 1 to 7}) \).
+    \end{itemize}
+\end{itemize}
+\begin{flushleft}
+\textbf{Rationale: }For players with innings played above the \(\text{Mean\_Inns}\), the adjustment formula includes a weighted average: 60\% of the innings they played and 40\% of the \(\text{Mean\_Inns}\). This approach prevents unrealistically high adjusted innings for players from teams outside ENG and AUS, who often played significantly more innings than the \(\text{Mean\_Inns}\) for their era. Without this adjustment, using the \(\text{Innings Played} \times \text{Factor}\) alone could result in excessively high values (e.g., exceeding Sachin Tendulkar's innings), mainly when the factor is significant. The weighted formula balances individual performance with the era's team average for a more reasonable adjustment.
+\end{flushleft}
+
+
+\subsection{Adjusted Metrics}
+To account for differences in the number of innings played, we calculate adjusted values for Centuries, Fifties, Not-Outs, and Ducks using the following general formula:
+
+\begin{itemize}
+    \[
+    \text{Adjusted Metric} = \text{Metric} \times \frac{\text{Adjusted Innings}}{\text{Innings Played}}
+    \]
+\end{itemize}
+
+
+\subsection{Adjusted Runs and Average}
+\begin{itemize}
+    \item \textbf{Adjusted Average}:
+    \[
+    \text{Adjusted Average} = \text{Average} \times \frac{\text{Max Mean Average}}{\text{Era Mean Average}}
+    \]
+
+    \item{Where}:
+    \begin{itemize}
+        \item \textbf{Era Mean Average}: Mean average of the top 50 batsmen (by runs) of that era.
+        \item \textbf{Max Mean Average}: \( \max(\text{Era Mean Average from 1 to 7}) \).
+    \end{itemize}
+
+    \item \textbf{Adjusted Runs}:
+    \[
+    \text{Adjusted Runs} = \text{Runs Scored} + \left( \text{Adjusted Innings} - \text{Innings Played} \right) \times \text{Adjusted Average}
+    \]
+\end{itemize}
+
+
+\section{Weighted Performance Index (WPI)}
+\subsection{Definition}
+The WPI is a composite score calculated as:
+\[
+\text{WPI} = \sum \left( \text{Weight of Metric} \times \text{Normalized Metric Value} \right)
+\]
+
+\subsection{Metrics Used}
+
+\textbf{Reasons for Metrics Used to Rank Players:}
+\begin{itemize}
+    \item \textbf{Runs:} Reflect a player's longevity, career contribution, and ability to consistently score runs for the team.
+    \item \textbf{Batting Average:}Highlights a player's consistency and reliability in contributing runs across matches.
+    \item \textbf{Centuries and Fifties:} 
+    \begin{itemize}
+        \item \textbf{Centuries:}Showcase the ability to deliver clutch, match-defining innings.
+        \item \textbf{Fifties:} epresent valuable contributions to the team by consistently achieving good scores.
+    \end{itemize}
+    \item \textbf{Not-Outs:} Highlight resilience, the ability to save or draw matches, and improve middle-order players' rankings who often do not get same opportunity as openers.
+    \item \textbf{Ducks:} Serve as an indicator of poor performance in individual matches.
+\end{itemize}
+
+\begin{flushleft}
+\textbf{Reasons for Excluding Other Metrics:}
+\end{flushleft}
+\begin{itemize}
+    \item \textbf{Strike Rate:} Less relevant in Test cricket, where players like Pujara and Dravid anchor innings with patience. Additionally, strike rate data is unavailable for approximately 800 players.
+    \item \textbf{Matches/Innings Played:} Indirectly reflected in other metrics like runs, centuries, and fifties.
+    \item \textbf{High Score:} A single high score can distort perceptions of a player's consistency or overall impact, as it might occur against a weaker team or on an exceptionally favorable pitch.
+\end{itemize}
+
+\subsection{Metrics and Weights}
+Considering data we have we and metrics we used to rank players these are the weights we use to calculate WPI. The weights are based on that metric importance and our cricket knowledge and beliefs.The weights of the missing metric is adjusted to other metrics.
+\begin{table}[h!]
+\centering
+\caption{Metric Weights with Missing Data Scenarios}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Metric      & All Data & Fifties (NA) & NOs (NA) & Ducks (NA) & Fifties \& NOs (NA) & Ducks \& NOs (NA) \\
+\midrule
+Runs        & 45\%     & 50\%         & 45\%     & 43\%       & 50\%               & 43\%              \\
+Average     & 30\%     & 30\%         & 30\%     & 28\%       & 30\%               & 28\%              \\
+Centuries   & 20\%     & 20\%         & 20\%     & 18\%       & 20\%               & 18\%              \\
+Fifties     & 7\%      & 0\%          & 10\%     & 7\%        & 0\%                & 7\%               \\
+Not-Outs    & 3\%      & 5\%          & 0\%      & 4\%        & 5\%                & 0\%               \\
+Ducks       & -5\%     & -5\%         & -5\%     & -5\%       & -5\%               & -5\%              \\
+\bottomrule
+\end{tabular}%
+}
+\label{tab:metric_weights}
+\end{table}
+
+
+\subsection{Normalization}
+Each metric was normalized to a range between 0 and 1 for comparability.
+
+\section{Results}
+The table identifies the G.O.A.T. (Greatest of All Time) of batting in Test cricket as DG Bradman, followed by SR Tendulkar and JE Root, based on adjusted metrics designed to ensure fairness across eras. \\
+Adjusted metrics, such as \textit{Adj\_Inns} (Adjusted Innings) and \textit{Adj\_Runs} (Adjusted Runs), account for differences in matches and eras. These metrics highlight the exceptional contributions of players like Bradman, Tendulkar, and Root relative to the context of their respective times.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\textwidth]{results.png} % Adjust the width as needed
+    \caption{Performance comparison of players across eras using adjusted metrics.}
+    \label{fig:results}
+\end{figure}
+
+
+\section{How It Can Be Applied to Other Formats}
+This ranking system provides a balanced and objective measure of player performance across eras in test cricket.While currently designed for test cricket, the model can be adapted for other formats of the game, such as One-Day Internationals (ODIs) or Twenty20 (T20) cricket, by doing additional format-specific adjustments. \\
+For instance, in limited-overs formats, factors such as strike rate and death-over performance could be normalized to ensure fair comparisons. Similarly, for bowlers we can do the comparison by including metrics like economy rate, strike rate, and wickets per match which can provide a view of player contributions.
+
+\section*{References}
+\begin{enumerate}
+    \item ESPN Cricinfo: \url{https://www.espncricinfo.com}
+    \item \url{https://www.espncricinfo.com/story/pranay-sanklecha-how-do-you-compare-players-across-eras-997007}
+    \item \url{https://www.sciencedirect.com/science/article/pii/S0313592609500380}
+    \item \url{https://www.tandfonline.com/doi/full/10.1057/palgrave.jors.2601800}
+    \item \url{https://www.espncricinfo.com/story/which-has-been-the-best-era-for-batting-in-test-cricket-s-history-1378695?}
+    \item \url{https://en.wikipedia.org/wiki/History_of_cricket?}
+    \item \url{https://www.cricket.com.au/news/3240216/test-world-xi-20002014?}
+\end{enumerate}
+
+\end{document}
